@@ -989,3 +989,12 @@ textarea:focus-visible {
   color: var(--texto-suave);
   text-align: center;
 }
+
+.contador-motivo {
+  text-align: right;
+}
+
+.contador-limite {
+  color: #c0392b;
+  font-weight: 600;
+}
