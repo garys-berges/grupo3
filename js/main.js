@@ -1,0 +1,239 @@
+/* ==========================================================
+   MediCitas - Fase 2: Interactividad con JavaScript
+   - Validación del formulario de solicitud de cita
+   - Filtro de búsqueda de especialidades
+   ========================================================== */
+
+/* ---------- Funciones de apoyo ---------- */
+
+// Convierte un texto a minúsculas y le quita los acentos
+// para poder comparar sin importar cómo se escriba.
+function normalizarTexto(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim();
+}
+
+// Revisa que el correo tenga el formato usuario@dominio.ext
+function esCorreoValido(correo) {
+  const patronCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  return patronCorreo.test(correo);
+}
+
+/* ---------- Mensajes de error ---------- */
+
+// Muestra un mensaje de error debajo del campo indicado.
+function mostrarError(campo, mensaje) {
+  const grupo = campo.closest(".grupo-campo");
+  let error = grupo.querySelector(".mensaje-error");
+
+  if (!error) {
+    error = document.createElement("p");
+    error.className = "mensaje-error";
+    error.id = "error-" + campo.id;
+    grupo.appendChild(error);
+
+    // Se agrega el mensaje a la descripción accesible del campo
+    const descripcion = campo.getAttribute("aria-describedby");
+    campo.setAttribute(
+      "aria-describedby",
+      descripcion ? descripcion + " " + error.id : error.id
+    );
+  }
+
+  error.textContent = mensaje;
+  campo.classList.add("campo-invalido");
+  campo.setAttribute("aria-invalid", "true");
+}
+
+// Quita el mensaje de error del campo cuando ya está correcto.
+function limpiarError(campo) {
+  const grupo = campo.closest(".grupo-campo");
+  const error = grupo.querySelector(".mensaje-error");
+
+  if (error) {
+    const descripcion = campo
+      .getAttribute("aria-describedby")
+      .replace(error.id, "")
+      .trim();
+
+    if (descripcion) {
+      campo.setAttribute("aria-describedby", descripcion);
+    } else {
+      campo.removeAttribute("aria-describedby");
+    }
+    error.remove();
+  }
+
+  campo.classList.remove("campo-invalido");
+  campo.removeAttribute("aria-invalid");
+}
+
+/* ---------- Validación del formulario ---------- */
+
+// Revisa un campo y devuelve true si está correcto.
+function validarCampo(campo) {
+  const valor = campo.value.trim();
+  const nombreCampo = campo.dataset.nombre || campo.id;
+
+  // 1. Campos obligatorios
+  if (campo.required && valor === "") {
+    mostrarError(campo, "El campo " + nombreCampo + " es obligatorio.");
+    return false;
+  }
+
+  // Si el campo opcional está vacío, no hay nada más que revisar
+  if (valor === "") {
+    limpiarError(campo);
+    return true;
+  }
+
+  // 2. Formato del correo
+  if (campo.type === "email" && !esCorreoValido(valor)) {
+    mostrarError(
+      campo,
+      "Escribe un correo válido, por ejemplo: nombre@correo.com"
+    );
+    return false;
+  }
+
+  // 3. Formatos definidos en el HTML (nombre, teléfono, documento)
+  if (campo.validity.patternMismatch) {
+    mostrarError(
+      campo,
+      campo.dataset.errorFormato ||
+        "El campo " + nombreCampo + " no tiene un formato válido."
+    );
+    return false;
+  }
+
+  // 4. La fecha preferida no puede ser anterior a hoy
+  if (campo.id === "fecha") {
+    const hoy = new Date().toISOString().split("T")[0];
+    if (valor < hoy) {
+      mostrarError(campo, "La fecha preferida no puede ser anterior a hoy.");
+      return false;
+    }
+  }
+
+  limpiarError(campo);
+  return true;
+}
+
+// Revisa todos los campos del formulario y devuelve true si todo está bien.
+function validarFormulario(formulario) {
+  const campos = formulario.querySelectorAll("input, select, textarea");
+  let primerCampoInvalido = null;
+
+  campos.forEach(function (campo) {
+    const esValido = validarCampo(campo);
+    if (!esValido && !primerCampoInvalido) {
+      primerCampoInvalido = campo;
+    }
+  });
+
+  // Lleva al usuario al primer campo con error
+  if (primerCampoInvalido) {
+    primerCampoInvalido.focus();
+    return false;
+  }
+
+  return true;
+}
+
+// Muestra un aviso general arriba del botón de enviar.
+function mostrarAviso(contenedor, mensaje, tipo) {
+  contenedor.textContent = mensaje;
+  contenedor.className = "aviso-formulario aviso-" + tipo;
+  contenedor.hidden = false;
+}
+
+/* ---------- Filtro de especialidades ---------- */
+
+// Muestra solo las tarjetas que coinciden con la búsqueda
+// y devuelve cuántas quedaron visibles.
+function filtrarEspecialidades(busqueda, tarjetas) {
+  const textoBuscado = normalizarTexto(busqueda);
+  let visibles = 0;
+
+  tarjetas.forEach(function (tarjeta) {
+    const contenido = normalizarTexto(tarjeta.textContent);
+    const coincide = contenido.includes(textoBuscado);
+
+    tarjeta.hidden = !coincide;
+    if (coincide) {
+      visibles++;
+    }
+  });
+
+  return visibles;
+}
+
+/* ---------- Inicio: se conectan las funciones con la página ---------- */
+
+document.addEventListener("DOMContentLoaded", function () {
+  // Formulario de solicitud de cita (solicitar-cita.html)
+  const formulario = document.querySelector("#formulario-cita");
+
+  if (formulario) {
+    const aviso = document.querySelector("#aviso-formulario");
+    const campoFecha = document.querySelector("#fecha");
+
+    // No se permiten fechas pasadas en el calendario
+    campoFecha.min = new Date().toISOString().split("T")[0];
+
+    // Se valida cada campo al salir de él
+    formulario
+      .querySelectorAll("input, select, textarea")
+      .forEach(function (campo) {
+        campo.addEventListener("blur", function () {
+          validarCampo(campo);
+        });
+
+        // Si el campo tenía error, se revisa de nuevo mientras se corrige
+        campo.addEventListener("input", function () {
+          if (campo.classList.contains("campo-invalido")) {
+            validarCampo(campo);
+          }
+        });
+      });
+
+    // Al enviar se revisa todo el formulario
+    formulario.addEventListener("submit", function (evento) {
+      evento.preventDefault();
+
+      if (validarFormulario(formulario)) {
+        const nombre = document.querySelector("#nombre").value.trim();
+        mostrarAviso(
+          aviso,
+          "¡Gracias, " +
+            nombre +
+            "! Tu solicitud fue enviada correctamente. El personal administrativo te contactará para confirmar la cita.",
+          "exito"
+        );
+        formulario.reset();
+      } else {
+        mostrarAviso(
+          aviso,
+          "Revisa los campos marcados en rojo antes de enviar la solicitud.",
+          "error"
+        );
+      }
+    });
+  }
+
+  // Filtro de especialidades (index.html)
+  const buscador = document.querySelector("#buscar-especialidad");
+
+  if (buscador) {
+    const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
+    const sinResultados = document.querySelector("#sin-resultados");
+
+    buscador.addEventListener("input", function () {
+      const visibles = filtrarEspecialidades(buscador.value, tarjetas);
+      sinResultados.hidden = visibles > 0;
+    });
+  }
+});
