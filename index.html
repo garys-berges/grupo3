@@ -6,6 +6,7 @@
     <meta name="description" content="MediCitas: encuentra especialistas y solicita tu próxima cita médica.">
     <title>MediCitas | Atención médica a tu alcance</title>
     <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/main.js" defer></script>
 </head>
 <body>
     <header class="encabezado-sitio">
@@ -70,6 +71,11 @@
                     <p>Conoce algunas de las áreas médicas disponibles para atender tus necesidades.</p>
                 </div>
 
+                <div class="buscador-especialidades">
+                    <label for="buscar-especialidad">Buscar especialidad</label>
+                    <input type="search" id="buscar-especialidad" placeholder="Ej.: corazón, niños, piel…" autocomplete="off">
+                </div>
+
                 <ul class="cuadricula-especialidades">
                     <li class="tarjeta-especialidad">
                         <span class="icono-especialidad" aria-hidden="true">♡</span>
@@ -98,6 +104,10 @@
                         <p>Consultas y evaluaciones generales de salud.</p>
                     </li>
                 </ul>
+
+                <p id="sin-resultados" class="sin-resultados" role="status" hidden>
+                    No encontramos especialidades con ese nombre. Prueba con otra palabra.
+                </p>
             </div>
         </section>
 
