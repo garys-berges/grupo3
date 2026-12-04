@@ -171,6 +171,67 @@ function filtrarEspecialidades(busqueda, tarjetas) {
   return visibles;
 }
 
+/* ---------- Especialistas por especialidad y contador ---------- */
+
+const especialistasPorArea = {
+  cardiologia: [
+    { valor: "dr-carlos-mendez", nombre: "Dr. Carlos Méndez" },
+    { valor: "dra-patricia-gomez", nombre: "Dra. Patricia Gómez" }
+  ],
+  pediatria: [
+    { valor: "dra-laura-rodriguez", nombre: "Dra. Laura Rodríguez" },
+    { valor: "dr-miguel-castro", nombre: "Dr. Miguel Castro" }
+  ],
+  dermatologia: [
+    { valor: "dra-sofia-perez", nombre: "Dra. Sofía Pérez" },
+    { valor: "dr-andres-luna", nombre: "Dr. Andrés Luna" }
+  ],
+  ginecologia: [
+    { valor: "dra-claudia-morales", nombre: "Dra. Claudia Morales" },
+    { valor: "dra-elena-vargas", nombre: "Dra. Elena Vargas" }
+  ],
+  "medicina-general": [
+    { valor: "dr-jorge-santos", nombre: "Dr. Jorge Santos" },
+    { valor: "dra-maria-herrera", nombre: "Dra. María Herrera" }
+  ]
+};
+
+// Actualiza la lista de especialistas según el área elegida.
+function actualizarEspecialistas(especialidad, selectEspecialista) {
+  selectEspecialista.innerHTML = "";
+
+  const opcionInicial = document.createElement("option");
+  opcionInicial.value = "";
+  opcionInicial.textContent = "Selecciona un especialista";
+  selectEspecialista.appendChild(opcionInicial);
+
+  const lista = especialistasPorArea[especialidad] || [];
+
+  lista.forEach(function (doctor) {
+    const opcion = document.createElement("option");
+    opcion.value = doctor.valor;
+    opcion.textContent = doctor.nombre;
+    selectEspecialista.appendChild(opcion);
+  });
+
+  const sinPreferencia = document.createElement("option");
+  sinPreferencia.value = "sin-preferencia";
+  sinPreferencia.textContent = "Sin preferencia";
+  selectEspecialista.appendChild(sinPreferencia);
+}
+
+// Muestra cuántos caracteres lleva escritos el paciente en el motivo.
+function actualizarContador(campo, contenedor, limite) {
+  const cantidad = campo.value.length;
+  contenedor.textContent = cantidad + " / " + limite + " caracteres";
+
+  if (cantidad >= limite - 20) {
+    contenedor.classList.add("contador-limite");
+  } else {
+    contenedor.classList.remove("contador-limite");
+  }
+}
+
 /* ---------- Inicio: se conectan las funciones con la página ---------- */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -180,9 +241,25 @@ document.addEventListener("DOMContentLoaded", function () {
   if (formulario) {
     const aviso = document.querySelector("#aviso-formulario");
     const campoFecha = document.querySelector("#fecha");
+    const selectEspecialidad = document.querySelector("#especialidad");
+    const selectEspecialista = document.querySelector("#especialista");
+    const campoMotivo = document.querySelector("#motivo");
+    const contadorMotivo = document.querySelector("#contador-motivo");
 
     // No se permiten fechas pasadas en el calendario
     campoFecha.min = new Date().toISOString().split("T")[0];
+
+    if (selectEspecialidad && selectEspecialista) {
+      selectEspecialidad.addEventListener("change", function () {
+        actualizarEspecialistas(selectEspecialidad.value, selectEspecialista);
+      });
+    }
+
+    if (campoMotivo && contadorMotivo) {
+      campoMotivo.addEventListener("input", function () {
+        actualizarContador(campoMotivo, contadorMotivo, 250);
+      });
+    }
 
     // Se valida cada campo al salir de él
     formulario
@@ -214,6 +291,12 @@ document.addEventListener("DOMContentLoaded", function () {
           "exito"
         );
         formulario.reset();
+        if (selectEspecialista) {
+          actualizarEspecialistas("", selectEspecialista);
+        }
+        if (campoMotivo && contadorMotivo) {
+          actualizarContador(campoMotivo, contadorMotivo, 250);
+        }
       } else {
         mostrarAviso(
           aviso,
