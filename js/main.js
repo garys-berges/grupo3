@@ -5,15 +5,45 @@
    ========================================================== */
 
 /* ---------- Funciones de apoyo ---------- */
+// Obtiene la fecha actual según la zona horaria local.
+function obtenerFechaLocal() {
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
 
+  return `${anio}-${mes}-${dia}`;
+}
+
+//Establece la fecha actual como limite mínimo del caldendario
+function configurarFechaMinima(campoFecha) {
+  if (!campoFecha) {
+    return;
+  }
+
+  campoFecha.min = obtenerFechaLocal();
+}
+
+//Comprueba que la fecha seleccionada no sea anterior a hoy
+function validarFechaNoPasada(campoFecha) {
+  const valor = campoFecha.value;
+
+  if (!valor) {
+    return true;
+  }
+
+  if (valor < obtenerFechaLocal()) {
+    mostrarError(campoFecha, "La fecha preferida no puede ser anterior a hoy.");
+
+    return false;
+  }
+
+  return true;
+}
 // Convierte un texto a minúsculas y le quita los acentos
 // para poder comparar sin importar cómo se escriba.
 function normalizarTexto(texto) {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim();
+  return texto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 }
 
 // Revisa que el correo tenga el formato usuario@dominio.ext
@@ -39,7 +69,7 @@ function mostrarError(campo, mensaje) {
     const descripcion = campo.getAttribute("aria-describedby");
     campo.setAttribute(
       "aria-describedby",
-      descripcion ? descripcion + " " + error.id : error.id
+      descripcion ? descripcion + " " + error.id : error.id,
     );
   }
 
@@ -94,7 +124,7 @@ function validarCampo(campo) {
   if (campo.type === "email" && !esCorreoValido(valor)) {
     mostrarError(
       campo,
-      "Escribe un correo válido, por ejemplo: nombre@correo.com"
+      "Escribe un correo válido, por ejemplo: nombre@correo.com",
     );
     return false;
   }
@@ -104,18 +134,14 @@ function validarCampo(campo) {
     mostrarError(
       campo,
       campo.dataset.errorFormato ||
-        "El campo " + nombreCampo + " no tiene un formato válido."
+        "El campo " + nombreCampo + " no tiene un formato válido.",
     );
     return false;
   }
 
   // 4. La fecha preferida no puede ser anterior a hoy
-  if (campo.id === "fecha") {
-    const hoy = new Date().toISOString().split("T")[0];
-    if (valor < hoy) {
-      mostrarError(campo, "La fecha preferida no puede ser anterior a hoy.");
-      return false;
-    }
+  if (campo.id === "fecha" && !validarFechaNoPasada(campo)) {
+    return false;
   }
 
   limpiarError(campo);
@@ -150,6 +176,18 @@ function mostrarAviso(contenedor, mensaje, tipo) {
   contenedor.hidden = false;
 }
 
+//Muestra una confirmación indicando que es una demostración académica.
+function mostrarConfirmacionDemo(contenedor, nombre) {
+  const mensaje =
+    "¡Gracias, " +
+    nombre +
+    "! Tus datos superaron la validación. " +
+    "Esta es una demostración académica: tu solicitud no se ha enviado " +
+    "ni registrado como una cita real.";
+
+  mostrarAviso(contenedor, mensaje, "exito");
+}
+
 /* ---------- Filtro de especialidades ---------- */
 
 // Muestra solo las tarjetas que coinciden con la búsqueda
@@ -171,29 +209,40 @@ function filtrarEspecialidades(busqueda, tarjetas) {
   return visibles;
 }
 
+// Actualiza el contador según los resultados del filtro.
+function actualizarContadorEspecialidades(contenedor, visibles, total) {
+  if (visibles === 0) {
+    contenedor.textContent = "No se encontraron especialidades.";
+  } else if (visibles === total) {
+    contenedor.textContent = `Mostrando ${total} especialidades`;
+  } else {
+    contenedor.textContent = `Se encontraron ${visibles} de ${total} especialidades.`;
+  }
+}
+
 /* ---------- Especialistas por especialidad y contador ---------- */
 
 const especialistasPorArea = {
   cardiologia: [
     { valor: "dr-carlos-mendez", nombre: "Dr. Carlos Méndez" },
-    { valor: "dra-patricia-gomez", nombre: "Dra. Patricia Gómez" }
+    { valor: "dra-patricia-gomez", nombre: "Dra. Patricia Gómez" },
   ],
   pediatria: [
     { valor: "dra-laura-rodriguez", nombre: "Dra. Laura Rodríguez" },
-    { valor: "dr-miguel-castro", nombre: "Dr. Miguel Castro" }
+    { valor: "dr-miguel-castro", nombre: "Dr. Miguel Castro" },
   ],
   dermatologia: [
     { valor: "dra-sofia-perez", nombre: "Dra. Sofía Pérez" },
-    { valor: "dr-andres-luna", nombre: "Dr. Andrés Luna" }
+    { valor: "dr-andres-luna", nombre: "Dr. Andrés Luna" },
   ],
   ginecologia: [
     { valor: "dra-claudia-morales", nombre: "Dra. Claudia Morales" },
-    { valor: "dra-elena-vargas", nombre: "Dra. Elena Vargas" }
+    { valor: "dra-elena-vargas", nombre: "Dra. Elena Vargas" },
   ],
   "medicina-general": [
     { valor: "dr-jorge-santos", nombre: "Dr. Jorge Santos" },
-    { valor: "dra-maria-herrera", nombre: "Dra. María Herrera" }
-  ]
+    { valor: "dra-maria-herrera", nombre: "Dra. María Herrera" },
+  ],
 };
 
 // Actualiza la lista de especialistas según el área elegida.
@@ -247,7 +296,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const contadorMotivo = document.querySelector("#contador-motivo");
 
     // No se permiten fechas pasadas en el calendario
-    campoFecha.min = new Date().toISOString().split("T")[0];
+    configurarFechaMinima(campoFecha);
 
     if (selectEspecialidad && selectEspecialista) {
       selectEspecialidad.addEventListener("change", function () {
@@ -283,13 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (validarFormulario(formulario)) {
         const nombre = document.querySelector("#nombre").value.trim();
-        mostrarAviso(
-          aviso,
-          "¡Gracias, " +
-            nombre +
-            "! Tu solicitud fue enviada correctamente. El personal administrativo te contactará para confirmar la cita.",
-          "exito"
-        );
+        mostrarConfirmacionDemo(aviso, nombre);
         formulario.reset();
         if (selectEspecialista) {
           actualizarEspecialistas("", selectEspecialista);
@@ -301,22 +344,42 @@ document.addEventListener("DOMContentLoaded", function () {
         mostrarAviso(
           aviso,
           "Revisa los campos marcados en rojo antes de enviar la solicitud.",
-          "error"
+          "error",
         );
       }
     });
   }
 
   // Filtro de especialidades (index.html)
+  // Filtro de especialidades, contador y botón para limpiar.
   const buscador = document.querySelector("#buscar-especialidad");
 
   if (buscador) {
     const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
     const sinResultados = document.querySelector("#sin-resultados");
+    const contador = document.querySelector("#contador-especialidades");
+    const botonLimpiar = document.querySelector("#limpiar-busqueda");
 
-    buscador.addEventListener("input", function () {
+    // Actualiza las tarjetas y el contador.
+    function actualizarResultados() {
       const visibles = filtrarEspecialidades(buscador.value, tarjetas);
+
       sinResultados.hidden = visibles > 0;
+
+      actualizarContadorEspecialidades(contador, visibles, tarjetas.length);
+    }
+
+    // Filtra mientras el usuario escribe.
+    buscador.addEventListener("input", actualizarResultados);
+
+    // Limpia la búsqueda y muestra todas las especialidades.
+    botonLimpiar.addEventListener("click", function () {
+      buscador.value = "";
+      actualizarResultados();
+      buscador.focus();
     });
+
+    // Inicializa el contador al cargar la página.
+    actualizarResultados();
   }
 });
