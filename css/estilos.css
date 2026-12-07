@@ -905,7 +905,148 @@ textarea:focus-visible {
   border-color: #16856b;
 }
 
-/* Mensajes de error para validaciones del formulario */
+/* ==========================================================
+   Fase 2: Interactividad con JavaScript
+   ========================================================== */
+
+/* Los elementos ocultos con JavaScript no deben mostrarse */
+[hidden] {
+  display: none !important;
+}
+
+/* Validación del formulario */
+.grupo-campo .campo-invalido {
+  border-color: #c0392b;
+  background: #fff8f7;
+}
+
+.mensaje-error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.aviso-formulario {
+  margin-top: 24px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.aviso-exito {
+  border: 1px solid #b7e4d6;
+  background: #eefaf6;
+  color: #16856b;
+}
+
+.aviso-error {
+  border: 1px solid #f1c6c0;
+  background: #fff4f2;
+  color: #c0392b;
+}
+
+/* Filtro de especialidades */
+.buscador-especialidades {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  margin-bottom: 28px;
+}
+
+.buscador-especialidades label {
+  color: var(--texto);
+  font-size: 0.87rem;
+  font-weight: 700;
+}
+
+.buscador-especialidades input {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #d7e1e8;
+  border-radius: 8px;
+  outline: none;
+  background: var(--blanco);
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
+.buscador-especialidades input:focus {
+  border-color: var(--verde-azulado);
+  box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
+}
+
+/* Contador y acciones del filtro de especialidades */
+.acciones-buscador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#contador-especialidades {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.acciones-buscador .boton {
+  cursor: pointer;
+}
+
+/* Adaptación para dispositivos móviles */
+@media (max-width: 480px) {
+  .acciones-buscador {
+    align-items: stretch;
+  }
+
+  .acciones-buscador .boton {
+    width: 100%;
+  }
+}
+
+.sin-resultados {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--borde);
+  border-radius: 8px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.contador-motivo {
+  text-align: right;
+}
+
+.contador-limite {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+/* Aporte: Alber Daniel Montero Ramírez - Tarjetas de especialidad clicables */
+.tarjeta-clicable {
+  cursor: pointer;
+}
+
+.tarjeta-clicable:focus-visible {
+  outline: 3px solid var(--verde-azulado);
+  outline-offset: 3px;
+}
+
+.grupo-campo .campo-preseleccionado {
+  border-color: var(--verde-azulado);
+  box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
+}
+
+/* ===== Estilos de validación  ===== */
+
 .mensaje-error {
   display: block;
   margin-top: 0.35rem;
