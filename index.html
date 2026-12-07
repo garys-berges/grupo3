@@ -6,6 +6,8 @@
     <meta name="description" content="MediCitas: encuentra especialistas y solicita tu próxima cita médica.">
     <title>MediCitas | Atención médica a tu alcance</title>
     <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/utilidades.js" defer></script>
+    <script src="js/main.js" defer></script>
 </head>
 <body>
     <header class="encabezado-sitio">
@@ -70,7 +72,34 @@
                     <p>Conoce algunas de las áreas médicas disponibles para atender tus necesidades.</p>
                 </div>
 
-                <ul class="cuadricula-especialidades">
+                           <div class="buscador-especialidades">
+                    <label for="buscar-especialidad">Buscar especialidad</label>
+
+                    <input
+                        type="search"
+                        id="buscar-especialidad"
+                        placeholder="Ej.: corazón, niños, piel…"
+                        autocomplete="off"
+                        aria-controls="lista-especialidades"
+                        aria-describedby="contador-especialidades"
+                    >
+
+                    <div class="acciones-buscador">
+                        <p id="contador-especialidades" role="status" aria-live="polite">
+                            Mostrando 5 especialidades
+                        </p>
+
+                        <button
+                            type="button"
+                            id="limpiar-busqueda"
+                            class="boton boton-pequeno"
+                        >
+                            Limpiar búsqueda
+                        </button>
+                    </div>
+                </div>
+
+                <ul class="cuadricula-especialidades" id="lista-especialidades">
                     <li class="tarjeta-especialidad">
                         <span class="icono-especialidad" aria-hidden="true">♡</span>
                         <h3>Cardiología</h3>
@@ -98,6 +127,10 @@
                         <p>Consultas y evaluaciones generales de salud.</p>
                     </li>
                 </ul>
+
+                <p id="sin-resultados" class="sin-resultados" role="status" hidden>
+                    No encontramos especialidades con ese nombre. Prueba con otra palabra.
+                </p>
             </div>
         </section>
 
