@@ -1029,3 +1029,18 @@ textarea:focus-visible {
   color: #c0392b;
   font-weight: 600;
 }
+
+/* Aporte: Alber Daniel Montero Ramírez - Tarjetas de especialidad clicables */
+.tarjeta-clicable {
+  cursor: pointer;
+}
+
+.tarjeta-clicable:focus-visible {
+  outline: 3px solid var(--verde-azulado);
+  outline-offset: 3px;
+}
+
+.grupo-campo .campo-preseleccionado {
+  border-color: var(--verde-azulado);
+  box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
+}
