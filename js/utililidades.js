@@ -17,3 +17,36 @@ function mostrarMensajeEstado(elementoId, mensaje) {
     contenedor.textContent = mensaje;
   }
 }
+// Filtro de especialidades médicas - Aporte de Josué Ramírez
+
+function filtrarEspecialidades(termino) {
+    const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
+    const mensaje = document.getElementById("mensajeBusqueda");
+    let encontradas = 0;
+
+    tarjetas.forEach(function(tarjeta) {
+        const nombre = tarjeta.querySelector("h3").textContent;
+
+        if (nombre.toLowerCase().includes(termino.trim().toLowerCase())) {
+            tarjeta.style.display = "";
+            encontradas++;
+        } else {
+            tarjeta.style.display = "none";
+        }
+    });
+
+    if (mensaje) {
+        mensaje.textContent = encontradas === 0
+            ? "No se encontraron especialidades."
+            : "Especialidades encontradas: " + encontradas;
+    }
+}
+
+// Activar el buscador cuando el usuario escriba
+const buscador = document.getElementById("buscarEspecialidad");
+
+if (buscador) {
+    buscador.addEventListener("input", function() {
+        filtrarEspecialidades(this.value);
+    });
+}
