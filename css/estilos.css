@@ -904,3 +904,40 @@ textarea:focus-visible {
 .grupo-campo textarea:user-valid {
   border-color: #16856b;
 }
+
+/* Buscador de especialidades - Aporte de Josué Ramírez */
+
+.buscador-especialidades {
+    max-width: 500px;
+    margin: 25px 0 30px;
+}
+
+.buscador-especialidades label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--azul-marino);
+    font-weight: 700;
+}
+
+.buscador-especialidades input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--blanco);
+    color: var(--texto);
+    font-size: 0.95rem;
+}
+
+.buscador-especialidades input:focus {
+    border-color: var(--verde-azulado);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
+}
+
+#mensajeBusqueda {
+    margin: 10px 0 0;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
