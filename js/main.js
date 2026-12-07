@@ -5,6 +5,44 @@
    ========================================================== */
 
 /* ---------- Funciones de apoyo ---------- */
+// Obtiene la fecha actual según la hora local del equipo.
+function obtenerFechaLocal() {
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+
+  return `${anio}-${mes}-${dia}`;
+}
+
+// Establece la fecha actual como límite mínimo del calendario.
+function configurarFechaMinima(campoFecha) {
+  if (!campoFecha) {
+    return;
+  }
+
+  campoFecha.min = obtenerFechaLocal();
+}
+
+// Comprueba que la fecha seleccionada no sea anterior a hoy.
+function validarFechaNoPasada(campoFecha) {
+  const valor = campoFecha.value;
+
+  if (!valor) {
+    return true;
+  }
+
+  if (valor < obtenerFechaLocal()) {
+    mostrarError(
+      campoFecha,
+      "La fecha preferida no puede ser anterior a hoy."
+    );
+
+    return false;
+  }
+
+  return true;
+}
 
 // Convierte un texto a minúsculas y le quita los acentos
 // para poder comparar sin importar cómo se escriba.
@@ -109,14 +147,10 @@ function validarCampo(campo) {
     return false;
   }
 
-  // 4. La fecha preferida no puede ser anterior a hoy
-  if (campo.id === "fecha") {
-    const hoy = new Date().toISOString().split("T")[0];
-    if (valor < hoy) {
-      mostrarError(campo, "La fecha preferida no puede ser anterior a hoy.");
-      return false;
-    }
-  }
+  // 4. Validar que la fecha no sea anterior a hoy.
+if (campo.id === "fecha" && !validarFechaNoPasada(campo)) {
+  return false;
+}
 
   limpiarError(campo);
   return true;
@@ -171,6 +205,83 @@ function filtrarEspecialidades(busqueda, tarjetas) {
   return visibles;
 }
 
+// Actualiza el contador de resultados del filtro.
+function actualizarContadorEspecialidades(contenedor, visibles, total) {
+  if (!contenedor) {
+    return;
+  }
+
+  if (visibles === 0) {
+    contenedor.textContent = "No se encontraron especialidades.";
+  } else if (visibles === total) {
+    contenedor.textContent = `Mostrando ${total} especialidades`;
+  } else {
+    contenedor.textContent =
+      `Se encontraron ${visibles} de ${total} especialidades.`;
+  }
+}
+
+/* ---------- Especialistas por especialidad y contador ---------- */
+
+const especialistasPorArea = {
+  cardiologia: [
+    { valor: "dr-carlos-mendez", nombre: "Dr. Carlos Méndez" },
+    { valor: "dra-patricia-gomez", nombre: "Dra. Patricia Gómez" }
+  ],
+  pediatria: [
+    { valor: "dra-laura-rodriguez", nombre: "Dra. Laura Rodríguez" },
+    { valor: "dr-miguel-castro", nombre: "Dr. Miguel Castro" }
+  ],
+  dermatologia: [
+    { valor: "dra-sofia-perez", nombre: "Dra. Sofía Pérez" },
+    { valor: "dr-andres-luna", nombre: "Dr. Andrés Luna" }
+  ],
+  ginecologia: [
+    { valor: "dra-claudia-morales", nombre: "Dra. Claudia Morales" },
+    { valor: "dra-elena-vargas", nombre: "Dra. Elena Vargas" }
+  ],
+  "medicina-general": [
+    { valor: "dr-jorge-santos", nombre: "Dr. Jorge Santos" },
+    { valor: "dra-maria-herrera", nombre: "Dra. María Herrera" }
+  ]
+};
+
+// Actualiza la lista de especialistas según el área elegida.
+function actualizarEspecialistas(especialidad, selectEspecialista) {
+  selectEspecialista.innerHTML = "";
+
+  const opcionInicial = document.createElement("option");
+  opcionInicial.value = "";
+  opcionInicial.textContent = "Selecciona un especialista";
+  selectEspecialista.appendChild(opcionInicial);
+
+  const lista = especialistasPorArea[especialidad] || [];
+
+  lista.forEach(function (doctor) {
+    const opcion = document.createElement("option");
+    opcion.value = doctor.valor;
+    opcion.textContent = doctor.nombre;
+    selectEspecialista.appendChild(opcion);
+  });
+
+  const sinPreferencia = document.createElement("option");
+  sinPreferencia.value = "sin-preferencia";
+  sinPreferencia.textContent = "Sin preferencia";
+  selectEspecialista.appendChild(sinPreferencia);
+}
+
+// Muestra cuántos caracteres lleva escritos el paciente en el motivo.
+function actualizarContador(campo, contenedor, limite) {
+  const cantidad = campo.value.length;
+  contenedor.textContent = cantidad + " / " + limite + " caracteres";
+
+  if (cantidad >= limite - 20) {
+    contenedor.classList.add("contador-limite");
+  } else {
+    contenedor.classList.remove("contador-limite");
+  }
+}
+
 /* ---------- Inicio: se conectan las funciones con la página ---------- */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -180,9 +291,25 @@ document.addEventListener("DOMContentLoaded", function () {
   if (formulario) {
     const aviso = document.querySelector("#aviso-formulario");
     const campoFecha = document.querySelector("#fecha");
+    const selectEspecialidad = document.querySelector("#especialidad");
+    const selectEspecialista = document.querySelector("#especialista");
+    const campoMotivo = document.querySelector("#motivo");
+    const contadorMotivo = document.querySelector("#contador-motivo");
 
     // No se permiten fechas pasadas en el calendario
-    campoFecha.min = new Date().toISOString().split("T")[0];
+    configurarFechaMinima(campoFecha);
+
+    if (selectEspecialidad && selectEspecialista) {
+      selectEspecialidad.addEventListener("change", function () {
+        actualizarEspecialistas(selectEspecialidad.value, selectEspecialista);
+      });
+    }
+
+    if (campoMotivo && contadorMotivo) {
+      campoMotivo.addEventListener("input", function () {
+        actualizarContador(campoMotivo, contadorMotivo, 250);
+      });
+    }
 
     // Se valida cada campo al salir de él
     formulario
@@ -214,6 +341,12 @@ document.addEventListener("DOMContentLoaded", function () {
           "exito"
         );
         formulario.reset();
+        if (selectEspecialista) {
+          actualizarEspecialistas("", selectEspecialista);
+        }
+        if (campoMotivo && contadorMotivo) {
+          actualizarContador(campoMotivo, contadorMotivo, 250);
+        }
       } else {
         mostrarAviso(
           aviso,
@@ -225,15 +358,43 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Filtro de especialidades (index.html)
-  const buscador = document.querySelector("#buscar-especialidad");
+// Filtro de especialidades con contador y limpieza de búsqueda.
+const buscador = document.querySelector("#buscar-especialidad");
 
-  if (buscador) {
-    const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
-    const sinResultados = document.querySelector("#sin-resultados");
+if (buscador) {
+  const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
+  const sinResultados = document.querySelector("#sin-resultados");
+  const contador = document.querySelector("#contador-especialidades");
+  const botonLimpiar = document.querySelector("#limpiar-busqueda");
 
-    buscador.addEventListener("input", function () {
-      const visibles = filtrarEspecialidades(buscador.value, tarjetas);
+  // Actualiza las tarjetas y el contador.
+  function actualizarResultados() {
+    const visibles = filtrarEspecialidades(buscador.value, tarjetas);
+
+    if (sinResultados) {
       sinResultados.hidden = visibles > 0;
+    }
+
+    actualizarContadorEspecialidades(
+      contador,
+      visibles,
+      tarjetas.length
+    );
+  }
+
+  // Filtra mientras el usuario escribe.
+  buscador.addEventListener("input", actualizarResultados);
+
+  // Limpia la búsqueda y muestra todas las especialidades.
+  if (botonLimpiar) {
+    botonLimpiar.addEventListener("click", function () {
+      buscador.value = "";
+      actualizarResultados();
+      buscador.focus();
     });
   }
+
+  // Inicializa el contador al cargar la página.
+  actualizarResultados();
+}
 });

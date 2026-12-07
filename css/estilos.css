@@ -981,6 +981,37 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
 }
 
+/* Contador y acciones del filtro de especialidades */
+.acciones-buscador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#contador-especialidades {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.acciones-buscador .boton {
+  cursor: pointer;
+}
+
+/* Adaptación para dispositivos móviles */
+@media (max-width: 480px) {
+  .acciones-buscador {
+    align-items: stretch;
+  }
+
+  .acciones-buscador .boton {
+    width: 100%;
+  }
+}
+
 .sin-resultados {
   margin: 0;
   padding: 18px;
@@ -988,4 +1019,13 @@ textarea:focus-visible {
   border-radius: 8px;
   color: var(--texto-suave);
   text-align: center;
+}
+
+.contador-motivo {
+  text-align: right;
+}
+
+.contador-limite {
+  color: #c0392b;
+  font-weight: 600;
 }
