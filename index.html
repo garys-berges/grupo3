@@ -6,6 +6,8 @@
     <meta name="description" content="MediCitas: encuentra especialistas y solicita tu próxima cita médica.">
     <title>MediCitas | Atención médica a tu alcance</title>
     <link rel="stylesheet" href="css/estilos.css">
+    <script src="js/utilidades.js" defer></script>
+    <script src="js/main.js" defer></script>
 </head>
 <body>
     <header class="encabezado-sitio">
@@ -63,25 +65,41 @@
         <section class="seccion seccion-especialidades" id="especialidades">
             <div class="contenedor">
                 <div class="encabezado-seccion">
-    <div>
-        <span class="antetitulo">Nuestros servicios</span>
-        <h2>Especialidades médicas</h2>
-    </div>
-    <p>Conoce algunas de las áreas médicas disponibles para atender tus necesidades.</p>
-</div>
+                    <div>
+                        <span class="antetitulo">Nuestros servicios</span>
+                        <h2>Especialidades médicas</h2>
+                    </div>
+                    <p>Conoce algunas de las áreas médicas disponibles para atender tus necesidades.</p>
+                </div>
 
-<!-- Buscador de especialidades - Aporte de Josué -->
-<div class="buscador-especialidades">
-    <label for="buscarEspecialidad">Buscar especialidad médica:</label>
-    <input
-        type="search"
-        id="buscarEspecialidad"
-        placeholder="Ej. Cardiología, Pediatría..."
-        autocomplete="off">
-    <p id="mensajeBusqueda" aria-live="polite"></p>
-</div>
+                           <div class="buscador-especialidades">
+                    <label for="buscar-especialidad">Buscar especialidad</label>
 
-                <ul class="cuadricula-especialidades">
+                    <input
+                        type="search"
+                        id="buscar-especialidad"
+                        placeholder="Ej.: corazón, niños, piel…"
+                        autocomplete="off"
+                        aria-controls="lista-especialidades"
+                        aria-describedby="contador-especialidades"
+                    >
+
+                    <div class="acciones-buscador">
+                        <p id="contador-especialidades" role="status" aria-live="polite">
+                            Mostrando 5 especialidades
+                        </p>
+
+                        <button
+                            type="button"
+                            id="limpiar-busqueda"
+                            class="boton boton-pequeno"
+                        >
+                            Limpiar búsqueda
+                        </button>
+                    </div>
+                </div>
+
+                <ul class="cuadricula-especialidades" id="lista-especialidades">
                     <li class="tarjeta-especialidad">
                         <span class="icono-especialidad" aria-hidden="true">♡</span>
                         <h3>Cardiología</h3>
@@ -109,6 +127,10 @@
                         <p>Consultas y evaluaciones generales de salud.</p>
                     </li>
                 </ul>
+
+                <p id="sin-resultados" class="sin-resultados" role="status" hidden>
+                    No encontramos especialidades con ese nombre. Prueba con otra palabra.
+                </p>
             </div>
         </section>
 
@@ -157,9 +179,6 @@
             <p>Tu salud merece una atención organizada.</p>
             <small>© 2026 MediCitas. Proyecto DAW Grupo # 3 · UAPA</small>
         </div>
-   </footer>
-
-<script src="js/utilidades.js"></script>
+    </footer>
 </body>
 </html>
-
