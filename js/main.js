@@ -184,6 +184,19 @@ function mostrarAviso(contenedor, mensaje, tipo) {
   contenedor.hidden = false;
 }
 
+// Aporte: David Adames Castillo
+// Muestra una confirmación indicando que es una demostración académica.
+function mostrarConfirmacionDemo(contenedor, nombre) {
+  const mensaje =
+    "¡Gracias, " +
+    nombre +
+    "! Tus datos superaron la validación. " +
+    "Esta es una demostración académica: tu solicitud no se ha enviado " +
+    "ni registrado como una cita real.";
+
+  mostrarAviso(contenedor, mensaje, "exito");
+}
+
 /* ---------- Filtro de especialidades ---------- */
 
 // Muestra solo las tarjetas que coinciden con la búsqueda
@@ -333,13 +346,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (validarFormulario(formulario)) {
         const nombre = document.querySelector("#nombre").value.trim();
-        mostrarAviso(
-          aviso,
-          "¡Gracias, " +
-            nombre +
-            "! Tu solicitud fue enviada correctamente. El personal administrativo te contactará para confirmar la cita.",
-          "exito"
-        );
+        mostrarConfirmacionDemo(aviso, nombre);
         formulario.reset();
         if (selectEspecialista) {
           actualizarEspecialistas("", selectEspecialista);
