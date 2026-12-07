@@ -16,7 +16,9 @@ Por ahora el sitio cuenta con una página de inicio (`index.html`), donde el pac
 
 En esta segunda etapa el sitio cobra vida. Sobre la maquetación que construimos en la fase anterior, incorporamos JavaScript para que MediCitas responda a las acciones del usuario, y todo se ejecuta directamente en el navegador, sin servidor ni base de datos.
 
-El código se organiza en un archivo JavaScript externo, enlazado a nuestras páginas, que reúne funciones propias encargadas de las distintas tareas. Con él, el formulario de `solicitar-cita.html` revisa que los campos obligatorios estén completos y que el correo tenga un formato válido, y muestra los mensajes de error en la misma página para que el paciente sepa qué corregir. Además, añadimos un componente dinámico que hace la navegación más útil e interactiva.
+El código se organiza en archivos JavaScript externos, enlazados a nuestras páginas, que reúnen funciones propias encargadas de las distintas tareas. Gracias a ellos, el formulario de solicitud revisa que los datos obligatorios estén completos y bien escritos antes de enviarse, y muestra los mensajes de error en la misma página para que el paciente sepa qué corregir. Al completarlo correctamente, un aviso le recuerda que se trata de una demostración académica. El formulario también se adapta a lo que el paciente elige, mostrando los especialistas del área seleccionada.
+
+Como componente dinámico incorporamos un filtro de búsqueda en la sección de especialidades de la página de inicio, que muestra solo las áreas que coinciden con lo que el usuario escribe. Además, cada especialidad funciona como acceso directo al formulario, que se abre con esa opción ya seleccionada.
 
 **Tecnologías:** HTML5, CSS3 y JavaScript.
 
