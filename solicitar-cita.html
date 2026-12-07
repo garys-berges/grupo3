@@ -9,6 +9,7 @@
     />
     <title>Solicitar cita | MediCitas</title>
     <link rel="stylesheet" href="css/estilos.css" />
+    <script src="js/main.js" defer></script>
   </head>
   <body>
     <header class="encabezado-sitio">
@@ -93,7 +94,7 @@
           </div>
 
           <!-- Formulario maquetado para la primera fase; todavía no procesa información. -->
-          <form action="#" method="get">
+          <form id="formulario-cita" action="#" method="get" novalidate>
             <fieldset>
               <legend>Información del paciente</legend>
               <div class="cuadricula-formulario">
@@ -101,12 +102,12 @@
                   <label for="nombre">Nombre *</label>
                   <input
                     type="text"
-                    id="nombre"
+                    id="nombre" data-nombre="Nombre" data-error-formato="Escribe solo letras, por ejemplo: María José."
                     name="nombre"
                     placeholder="Tu nombre"
                     autocomplete="given-name"
                     aria-describedby="ayuda-nombre"
-                    pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+([ '-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
+                    pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+([ '\-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
                     title="Introduce solamente letras, espacios, apóstrofes o guiones."
                     required
                   />
@@ -118,12 +119,12 @@
                   <label for="apellido">Apellido *</label>
                   <input
                     type="text"
-                    id="apellido"
+                    id="apellido" data-nombre="Apellido" data-error-formato="Escribe solo letras, por ejemplo: Pérez Gómez."
                     name="apellido"
                     placeholder="Tu apellido"
                     autocomplete="family-name"
                     aria-describedby="ayuda-apellido"
-                    pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+([ '-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
+                    pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+([ '\-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
                     required
                   />
                   <small id="ayuda-apellido" class="ayuda-campo">
@@ -134,7 +135,7 @@
                   <label for="correo">Correo electrónico *</label>
                   <input
                     type="email"
-                    id="correo"
+                    id="correo" data-nombre="Correo electrónico"
                     name="correo"
                     placeholder="nombre@correo.com"
                     autocomplete="email"
@@ -149,13 +150,13 @@
                   <label for="telefono">Teléfono *</label>
                   <input
                     type="tel"
-                    id="telefono"
+                    id="telefono" data-nombre="Teléfono" data-error-formato="Escribe un teléfono dominicano válido, por ejemplo: 809-555-1234."
                     name="telefono"
                     placeholder="(809) 000-0000"
                     autocomplete="tel"
                     aria-describedby="ayuda-telefono"
                     required
-                    pattern="(\+?1[- ]?)?\(?(809|829|849)\)?[- ]?[0-9]{3}[- ]?[0-9]{4}"
+                    pattern="(\+?1[\- ]?)?\(?(809|829|849)\)?[\- ]?[0-9]{3}[\- ]?[0-9]{4}"
                     title="Introduce un teléfono dominicano con código 809, 829 o 849."
                   />
                   <small id="ayuda-telefono" class="ayuda-campo">
@@ -167,12 +168,12 @@
                   <label for="documento">Cédula | Pasaporte</label>
                   <input
                     type="text"
-                    id="documento"
+                    id="documento" data-nombre="Cédula o pasaporte" data-error-formato="Usa solo letras, números y guiones, por ejemplo: 001-1234567-8."
                     name="documento"
                     placeholder="Número de identificación"
                     autocomplete="off"
                     aria-describedby="ayuda-documento"
-                    pattern="[A-Za-z0-9-]+"
+                    pattern="[A-Za-z0-9\-]+"
                     title="Introduce letras, números o guiones."
                   />
                   <small id="ayuda-documento" class="ayuda-campo">
@@ -192,7 +193,7 @@
               <div class="cuadricula-formulario">
                 <div class="grupo-campo">
                   <label for="especialidad">Especialidad *</label>
-                  <select id="especialidad" name="especialidad" required>
+                  <select id="especialidad" data-nombre="Especialidad" name="especialidad" required>
                     <option value="">Selecciona una especialidad</option>
                     <option value="cardiologia">Cardiología</option>
                     <option value="pediatria">Pediatría</option>
@@ -214,7 +215,7 @@
                 </div>
                 <div class="grupo-campo">
                   <label for="fecha">Fecha preferida *</label>
-                  <input type="date" id="fecha" name="fecha" required />
+                  <input type="date" id="fecha" data-nombre="Fecha preferida" name="fecha" required />
                 </div>
                 <div class="grupo-campo">
                   <label for="hora">Horario preferido</label>
@@ -236,11 +237,18 @@
                     id="motivo"
                     name="motivo"
                     rows="4"
+                    maxlength="250"
+                    aria-describedby="contador-motivo"
                     placeholder="Describe brevemente el motivo de tu solicitud..."
                   ></textarea>
+                  <small id="contador-motivo" class="ayuda-campo contador-motivo">
+                    0 / 250 caracteres
+                  </small>
                 </div>
               </div>
             </fieldset>
+
+            <div id="aviso-formulario" class="aviso-formulario" role="status" aria-live="polite" hidden></div>
 
             <div class="acciones-formulario">
               <div class="textos-acciones">
@@ -254,7 +262,7 @@
                   visual y no registra citas reales.
                 </p>
               </div>
-              <button class="boton" type="button">
+              <button class="boton" type="submit">
                 Enviar solicitud <span aria-hidden="true">→</span>
               </button>
             </div>
