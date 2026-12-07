@@ -1,133 +1,85 @@
 // Aporte: Alber Daniel Montero Ramírez - Fase 2 JavaScript
+// Tarjetas de especialidad clicables: al elegir una especialidad en la
+// página de inicio, se abre el formulario con esa especialidad ya
+// seleccionada.
 
-function validarCampoObligatorio(valor, nombreCampo) {
-    if (!valor || valor.trim() === "") {
-        return `El campo "${nombreCampo}" es obligatorio.`;
-    }
-    return "";
+// Relación entre el nombre de cada tarjeta y el valor del formulario
+const mapaEspecialidades = {
+  "Cardiología": "cardiologia",
+  "Pediatría": "pediatria",
+  "Dermatología": "dermatologia",
+  "Ginecología": "ginecologia",
+  "Medicina general": "medicina-general"
+};
+
+// Abre el formulario con la especialidad de la tarjeta elegida.
+function irAEspecialidad(tarjeta, mapa) {
+  const titulo = tarjeta.querySelector("h3")?.textContent.trim();
+  const clave = mapa[titulo];
+
+  if (clave) {
+    window.location.href = `solicitar-cita.html?especialidad=${clave}`;
+  }
 }
 
-function validarFormatoCorreo(correo) {
-    const patronCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return patronCorreo.test(correo.trim());
-}
-
-function mostrarMensajeFormulario(contenedor, mensajes, tipo) {
-    if (!contenedor) return;
-
-    contenedor.innerHTML = "";
-    contenedor.style.padding = "1rem";
-    contenedor.style.marginBottom = "1rem";
-    contenedor.style.borderRadius = "8px";
-
-    if (tipo === "error") {
-        contenedor.style.backgroundColor = "#fdecea";
-        contenedor.style.color = "#b71c1c";
-        contenedor.style.border = "1px solid #f5c6cb";
-
-        const lista = document.createElement("ul");
-        lista.style.margin = "0";
-        lista.style.paddingLeft = "1.2rem";
-
-        mensajes.forEach((texto) => {
-            const item = document.createElement("li");
-            item.textContent = texto;
-            lista.appendChild(item);
-        });
-
-        contenedor.appendChild(lista);
-    } else {
-        contenedor.style.backgroundColor = "#e8f5e9";
-        contenedor.style.color = "#1b5e20";
-        contenedor.style.border = "1px solid #c3e6cb";
-        contenedor.textContent = mensajes[0];
-    }
-}
-
+// Selecciona en el formulario la especialidad recibida en la dirección.
 function aplicarEspecialidadDinamica(selectEspecialidad, claveEspecialidad) {
-    if (!selectEspecialidad || !claveEspecialidad) return;
+  if (!selectEspecialidad || !claveEspecialidad) return;
 
-    const opcionExiste = Array.from(selectEspecialidad.options).some(
-        (opcion) => opcion.value === claveEspecialidad
-    );
+  const opcionExiste = Array.from(selectEspecialidad.options).some(
+    (opcion) => opcion.value === claveEspecialidad
+  );
 
-    if (opcionExiste) {
-        selectEspecialidad.value = claveEspecialidad;
-        selectEspecialidad.style.borderColor = "#0d6efd";
-    }
+  if (opcionExiste) {
+    selectEspecialidad.value = claveEspecialidad;
+    selectEspecialidad.classList.add("campo-preseleccionado");
+
+    // Avisa al resto del formulario para que se actualice la lista
+    // de especialistas de esa área
+    selectEspecialidad.dispatchEvent(new Event("change"));
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
-    const mapaEspecialidades = {
-        "Cardiología": "cardiologia",
-        "Pediatría": "pediatria",
-        "Dermatología": "dermatologia",
-        "Ginecología": "ginecologia",
-        "Medicina general": "medicina-general"
-    };
+  // Página de inicio: cada tarjeta lleva al formulario
+  const tarjetas = document.querySelectorAll(".tarjeta-especialidad");
 
-    tarjetas.forEach((tarjeta) => {
-        tarjeta.style.cursor = "pointer";
-        tarjeta.title = "Haz clic para solicitar cita en esta especialidad";
+  tarjetas.forEach((tarjeta) => {
+    tarjeta.classList.add("tarjeta-clicable");
+    tarjeta.tabIndex = 0;
+    tarjeta.setAttribute("role", "link");
+    tarjeta.title = "Haz clic para solicitar cita en esta especialidad";
 
-        tarjeta.addEventListener("click", () => {
-            const titulo = tarjeta.querySelector("h3")?.textContent.trim();
-            const slug = mapaEspecialidades[titulo];
-            if (slug) {
-                window.location.href = `solicitar-cita.html?especialidad=${slug}`;
-            }
-        });
+    tarjeta.addEventListener("click", () => {
+      irAEspecialidad(tarjeta, mapaEspecialidades);
     });
 
-    const formulario = document.querySelector(".tarjeta-formulario form");
-    const selectEspecialidad = document.getElementById("especialidad");
+    // También funciona con el teclado (Enter o barra espaciadora)
+    tarjeta.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        irAEspecialidad(tarjeta, mapaEspecialidades);
+      }
+    });
+  });
 
-    if (selectEspecialidad) {
-        const parametros = new URLSearchParams(window.location.search);
-        const especialidadUrl = parametros.get("especialidad");
-        aplicarEspecialidadDinamica(selectEspecialidad, especialidadUrl);
-    }
+  // Página de solicitud: se lee la especialidad de la dirección
+  const selectEspecialidad = document.getElementById("especialidad");
 
-    if (formulario) {
-        const botonEnviar = formulario.querySelector("button[type='button']");
-        const cajaMensajes = document.createElement("div");
-        cajaMensajes.id = "mensajes-validacion";
-        cajaMensajes.setAttribute("aria-live", "polite");
-        formulario.prepend(cajaMensajes);
+  if (selectEspecialidad) {
+    const parametros = new URLSearchParams(window.location.search);
+    aplicarEspecialidadDinamica(selectEspecialidad, parametros.get("especialidad"));
 
-        botonEnviar.addEventListener("click", () => {
-            const nombre = document.getElementById("nombre").value;
-            const apellido = document.getElementById("apellido").value;
-            const correo = document.getElementById("correo").value;
-            const telefono = document.getElementById("telefono").value;
-            const especialidad = document.getElementById("especialidad").value;
-            const fecha = document.getElementById("fecha").value;
-
-            const errores = [
-                validarCampoObligatorio(nombre, "Nombre"),
-                validarCampoObligatorio(apellido, "Apellido"),
-                validarCampoObligatorio(correo, "Correo electrónico"),
-                validarCampoObligatorio(telefono, "Teléfono"),
-                validarCampoObligatorio(especialidad, "Especialidad"),
-                validarCampoObligatorio(fecha, "Fecha preferida")
-            ].filter((msg) => msg !== "");
-
-            if (correo.trim() !== "" && !validarFormatoCorreo(correo)) {
-                errores.push("El correo electrónico no tiene un formato válido (ejemplo: nombre@correo.com).");
-            }
-
-            if (errores.length > 0) {
-                mostrarMensajeFormulario(cajaMensajes, errores, "error");
-                cajaMensajes.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else {
-                mostrarMensajeFormulario(
-                    cajaMensajes,
-                    [`¡Gracias, ${nombre.trim()}! Tu solicitud de cita ha sido validada correctamente.`],
-                    "exito"
-                );
-                formulario.reset();
-            }
-        });
-    }
+    // Al cambiar de especialidad a mano se quita el resaltado
+    selectEspecialidad.addEventListener("change", (evento) => {
+      if (evento.isTrusted) {
+        selectEspecialidad.classList.remove("campo-preseleccionado");
+      }
+    });
+  }
 });
+
+// Nota: las funciones de validación que Alber propuso en esta rama
+// (campos obligatorios y formato del correo) se integraron con la
+// validación existente de js/main.js, para que el formulario no muestre
+// los errores dos veces.
