@@ -112,6 +112,97 @@ function limpiarError(campo) {
 /* ---------- Validación del formulario ---------- */
 
 // Revisa un campo y devuelve true si está correcto.
+/* ---------- Aporte: Roberto Arnaud ---------- */
+
+// Convierte una fecha "aaaa-mm-dd" en un objeto Date con la hora local.
+function aFechaLocal(valor) {
+  const partes = valor.split("-").map(Number);
+  return new Date(partes[0], partes[1] - 1, partes[2]);
+}
+
+// Devuelve una fecha en formato "aaaa-mm-dd".
+function aValorISO(fecha) {
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  return fecha.getFullYear() + "-" + mes + "-" + dia;
+}
+
+// Reglas adicionales por campo. Devuelve el mensaje de error
+// o una cadena vacía si el valor es correcto.
+function revisarReglasAdicionales(campo, valor) {
+  const hoy = aFechaLocal(obtenerFechaLocal());
+
+  if (campo.id === "nombre" || campo.id === "apellido") {
+    const etiqueta = campo.id === "nombre" ? "El nombre" : "El apellido";
+    if (valor.length < 2) return etiqueta + " debe tener al menos 2 caracteres.";
+    if (valor.length > 50) return etiqueta + " no puede superar los 50 caracteres.";
+  }
+
+  if (campo.id === "documento") {
+    // Si solo tiene números y guiones, se trata como cédula
+    if (/^[0-9\-]+$/.test(valor)) {
+      if (valor.replace(/-/g, "").length !== 11) {
+        return "La cédula debe tener 11 dígitos.";
+      }
+    } else if (valor.length < 6 || valor.length > 15) {
+      return "El pasaporte debe tener entre 6 y 15 caracteres.";
+    }
+  }
+
+  if (campo.id === "nacimiento") {
+    const fecha = aFechaLocal(valor);
+    const limiteAntiguo = new Date(hoy);
+    limiteAntiguo.setFullYear(hoy.getFullYear() - 120);
+    if (fecha > hoy) return "La fecha de nacimiento no puede ser futura.";
+    if (fecha < limiteAntiguo) return "Introduce una fecha de nacimiento válida.";
+  }
+
+  if (campo.id === "fecha") {
+    const limite = new Date(hoy);
+    limite.setMonth(hoy.getMonth() + 12);
+    if (aFechaLocal(valor) > limite) {
+      return "La fecha no puede superar los 12 meses de anticipación.";
+    }
+  }
+
+  if (campo.id === "motivo" && valor.length < 10) {
+    return "Describe el motivo con al menos 10 caracteres.";
+  }
+
+  return "";
+}
+
+// Da formato al teléfono: (809) 000-0000
+function formatearTelefono(campo) {
+  let digitos = campo.value.replace(/\D/g, "");
+  if (digitos.length === 11 && digitos.startsWith("1")) {
+    digitos = digitos.slice(1);
+  }
+  if (digitos.length === 10) {
+    campo.value =
+      "(" + digitos.slice(0, 3) + ") " + digitos.slice(3, 6) + "-" + digitos.slice(6);
+  }
+}
+
+// Pone límites a los calendarios de fecha preferida y de nacimiento.
+function configurarLimitesDeFecha(campoFecha, campoNacimiento) {
+  const hoy = aFechaLocal(obtenerFechaLocal());
+
+  if (campoFecha) {
+    const maximo = new Date(hoy);
+    maximo.setMonth(hoy.getMonth() + 12);
+    campoFecha.max = aValorISO(maximo);
+  }
+  if (campoNacimiento) {
+    const minimo = new Date(hoy);
+    minimo.setFullYear(hoy.getFullYear() - 120);
+    campoNacimiento.min = aValorISO(minimo);
+    campoNacimiento.max = aValorISO(hoy);
+  }
+}
+
+/* ---------- Validación del formulario ---------- */
+
 function validarCampo(campo) {
   const valor = campo.value.trim();
   const nombreCampo = campo.dataset.nombre || campo.id;
@@ -151,6 +242,13 @@ function validarCampo(campo) {
 if (campo.id === "fecha" && !validarFechaNoPasada(campo)) {
   return false;
 }
+
+  // 5. Reglas adicionales (aporte de Roberto Arnaud)
+  const mensajeAdicional = revisarReglasAdicionales(campo, valor);
+  if (mensajeAdicional) {
+    mostrarError(campo, mensajeAdicional);
+    return false;
+  }
 
   limpiarError(campo);
   return true;
@@ -311,6 +409,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // No se permiten fechas pasadas en el calendario
     configurarFechaMinima(campoFecha);
+    configurarLimitesDeFecha(campoFecha, document.querySelector("#nacimiento"));
 
     if (selectEspecialidad && selectEspecialista) {
       selectEspecialidad.addEventListener("change", function () {
@@ -329,6 +428,9 @@ document.addEventListener("DOMContentLoaded", function () {
       .querySelectorAll("input, select, textarea")
       .forEach(function (campo) {
         campo.addEventListener("blur", function () {
+          if (campo.id === "telefono") {
+            formatearTelefono(campo);
+          }
           validarCampo(campo);
         });
 
