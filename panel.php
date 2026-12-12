@@ -116,5 +116,21 @@ require __DIR__ . '/includes/encabezado-panel.php';
         </div>
       <?php endif; ?>
     </main>
+
+    <!-- Ventana de confirmación para eliminar una cita -->
+    <dialog id="modal-eliminar" class="modal" aria-labelledby="modal-eliminar-titulo" aria-describedby="modal-eliminar-texto">
+      <div class="modal-contenido">
+        <span class="modal-icono" aria-hidden="true">!</span>
+        <h2 id="modal-eliminar-titulo">Eliminar cita</h2>
+        <p id="modal-eliminar-texto">
+          ¿Seguro que deseas eliminar la cita de <strong id="modal-eliminar-paciente"></strong>?
+          Esta acción no se puede deshacer.
+        </p>
+        <div class="modal-acciones">
+          <button type="button" class="boton boton-secundario" data-cerrar-modal>Cancelar</button>
+          <button type="button" class="boton boton-peligro" id="modal-eliminar-confirmar">Sí, eliminar</button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>
