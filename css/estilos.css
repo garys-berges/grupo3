@@ -1451,3 +1451,93 @@ textarea.campo-valido {
     padding-top: 10px;
   }
 }
+
+/* Ventana modal de confirmación */
+.modal {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--blanco);
+  color: var(--texto);
+  box-shadow: 0 24px 60px rgba(11, 43, 69, 0.28);
+}
+
+.modal::backdrop {
+  background: rgba(11, 43, 69, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.modal[open] {
+  animation: aparecer-modal 0.18s ease-out;
+}
+
+@keyframes aparecer-modal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-contenido {
+  padding: 30px 28px 26px;
+  text-align: center;
+}
+
+.modal-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #fff4f2;
+  color: #c0392b;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.modal h2 {
+  margin: 0 0 10px;
+  color: var(--azul-marino);
+  font-size: 1.35rem;
+}
+
+.modal p {
+  margin: 0 0 24px;
+  color: var(--texto-suave);
+  line-height: 1.55;
+}
+
+.modal p strong {
+  color: var(--texto);
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.modal-acciones .boton {
+  min-height: 46px;
+  flex: 1;
+}
+
+.boton-peligro {
+  background: #c0392b;
+}
+
+.boton-peligro:hover {
+  background: #a93226;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal[open] {
+    animation: none;
+  }
+}
