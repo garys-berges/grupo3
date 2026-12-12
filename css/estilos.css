@@ -1044,3 +1044,61 @@ textarea:focus-visible {
   border-color: var(--verde-azulado);
   box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.12);
 }
+
+/* ===== Estilos de validación  ===== */
+
+.mensaje-error {
+  display: block;
+  margin-top: 0.35rem;
+  color: #b3261e;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mensaje-error::before {
+  content: "⚠ ";
+}
+
+input.campo-invalido,
+select.campo-invalido,
+textarea.campo-invalido {
+  border-color: #b3261e;
+  background-color: #fff8f7;
+}
+
+input.campo-invalido:focus,
+select.campo-invalido:focus,
+textarea.campo-invalido:focus {
+  outline: 2px solid rgba(179, 38, 30, 0.35);
+  outline-offset: 1px;
+}
+
+input.campo-valido,
+select.campo-valido,
+textarea.campo-valido {
+  border-color: #1a8f4c;
+}
+
+.mensaje-general {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.mensaje-general.mensaje-error {
+  background: #fdecea;
+  color: #8c1d18;
+  border: 1px solid #f5c2be;
+}
+
+.mensaje-general.mensaje-error::before {
+  content: "";
+}
+
+.mensaje-general.mensaje-exito {
+  background: #e7f6ee;
+  color: #146c3a;
+  border: 1px solid #b7e1c8;
+}
