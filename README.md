@@ -22,7 +22,7 @@ Como componente dinámico incorporamos un filtro de búsqueda en la sección de 
 
 **Tecnologías:** HTML5, CSS3 y JavaScript.
 
-## Fase 3: Servidor y base de datos
+## Fase 3: Backend: login, sesiones y CRUD
 
 En esta tercera etapa MediCitas se conecta a un servidor local y a una base de datos, de modo que la información deja de quedarse en el navegador. El alcance es acotado: un acceso con usuario y contraseña para el personal administrativo y la gestión completa de las citas, que son la entidad principal del proyecto.
 
