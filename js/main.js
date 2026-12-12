@@ -65,6 +65,7 @@ function esCorreoValido(correo) {
 // Muestra un mensaje de error debajo del campo indicado.
 function mostrarError(campo, mensaje) {
   const grupo = campo.closest(".grupo-campo");
+  if (!grupo) return;
   let error = grupo.querySelector(".mensaje-error");
 
   if (!error) {
@@ -89,6 +90,7 @@ function mostrarError(campo, mensaje) {
 // Quita el mensaje de error del campo cuando ya está correcto.
 function limpiarError(campo) {
   const grupo = campo.closest(".grupo-campo");
+  if (!grupo) return;
   const error = grupo.querySelector(".mensaje-error");
 
   if (error) {
@@ -239,9 +241,11 @@ function validarCampo(campo) {
   }
 
   // 4. Validar que la fecha no sea anterior a hoy.
-if (campo.id === "fecha" && !validarFechaNoPasada(campo)) {
-  return false;
-}
+  // Al editar una cita en el panel se puede conservar su fecha original.
+  const conservaFecha = campo.dataset.valorOriginal === valor;
+  if (campo.id === "fecha" && !conservaFecha && !validarFechaNoPasada(campo)) {
+    return false;
+  }
 
   // 5. Reglas adicionales (aporte de Roberto Arnaud)
   const mensajeAdicional = revisarReglasAdicionales(campo, valor);
@@ -256,7 +260,7 @@ if (campo.id === "fecha" && !validarFechaNoPasada(campo)) {
 
 // Revisa todos los campos del formulario y devuelve true si todo está bien.
 function validarFormulario(formulario) {
-  const campos = formulario.querySelectorAll("input, select, textarea");
+  const campos = formulario.querySelectorAll("input:not([type=hidden]), select, textarea");
   let primerCampoInvalido = null;
 
   campos.forEach(function (campo) {
@@ -284,6 +288,8 @@ function mostrarAviso(contenedor, mensaje, tipo) {
 
 // Aporte: David Adames Castillo
 // Muestra una confirmación indicando que es una demostración académica.
+// Se usó en la Fase 2. Desde la Fase 3 la confirmación la muestra el
+// servidor, porque la solicitud ya se guarda en la base de datos.
 function mostrarConfirmacionDemo(contenedor, nombre) {
   const mensaje =
     "¡Gracias, " +
@@ -425,7 +431,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Se valida cada campo al salir de él
     formulario
-      .querySelectorAll("input, select, textarea")
+      .querySelectorAll("input:not([type=hidden]), select, textarea")
       .forEach(function (campo) {
         campo.addEventListener("blur", function () {
           if (campo.id === "telefono") {
@@ -443,20 +449,11 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
     // Al enviar se revisa todo el formulario
+    // Fase 3: si todo está bien, el formulario se envía al servidor,
+    // que guarda la cita en la base de datos y muestra la confirmación.
     formulario.addEventListener("submit", function (evento) {
-      evento.preventDefault();
-
-      if (validarFormulario(formulario)) {
-        const nombre = document.querySelector("#nombre").value.trim();
-        mostrarConfirmacionDemo(aviso, nombre);
-        formulario.reset();
-        if (selectEspecialista) {
-          actualizarEspecialistas("", selectEspecialista);
-        }
-        if (campoMotivo && contadorMotivo) {
-          actualizarContador(campoMotivo, contadorMotivo, 250);
-        }
-      } else {
+      if (!validarFormulario(formulario)) {
+        evento.preventDefault();
         mostrarAviso(
           aviso,
           "Revisa los campos marcados en rojo antes de enviar la solicitud.",
