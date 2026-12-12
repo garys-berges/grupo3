@@ -1,3 +1,6 @@
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Datos de conexión propios de cada integrante (no se suben)
+config/conexion.local.php

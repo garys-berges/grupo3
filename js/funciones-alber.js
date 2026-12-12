@@ -18,7 +18,7 @@ function irAEspecialidad(tarjeta, mapa) {
   const clave = mapa[titulo];
 
   if (clave) {
-    window.location.href = `solicitar-cita.html?especialidad=${clave}`;
+    window.location.href = `solicitar-cita.php?especialidad=${clave}`;
   }
 }
 
